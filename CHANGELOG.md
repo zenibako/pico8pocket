@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Runtime `pocket-runtime-8de3c30`: the picture no longer has two black
+  columns at its left edge.
+
 ## 0.1.2 — 2026-12-01
 
 - On runtimes with a writable scaler slot table (`pocket-runtime-ca45759`,
