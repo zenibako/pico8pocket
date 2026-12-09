@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Runtime `pocket-runtime-8de3c30` (openfpgaCore #21, upstream sync through
+  b11a82c): the two black columns on the left edge of the screen are gone.
+  Save states and sleep/wake are unchanged.
+
 ## 0.1.2 — 2026-12-01
 
 - On runtimes with a writable scaler slot table (`pocket-runtime-ca45759`,
