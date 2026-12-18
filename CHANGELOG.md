@@ -4,6 +4,9 @@
 
 - Runtime `pocket-runtime-8de3c30`: the picture no longer has two black
   columns at its left edge.
+- A Memory that fails to load now says why at the bottom of the screen
+  ("Load error <code>: <reason>"), and unused memory is cleared before a
+  load. (#101)
 
 ## 0.1.2 — 2026-12-01
 
