@@ -65,6 +65,12 @@ int p8p_state_deserialize(const p8p_cart_hash_t *cart_hash,
 /* What to tell the player about a failed native load, or NULL when the
  * Pocket's own "Load failed" says enough. */
 const char *p8p_state_load_notice(int result);
+/* The line to show after any failed native load: the notice above, or
+ * "Load error <result>: <detail>" written into BUFFER, so a failure on the
+ * device says which step failed (#101).  DETAIL is the runtime's error text
+ * or NULL.  NULL for a successful load. */
+const char *p8p_state_failure_notice(int result, const char *detail,
+                                     char *buffer, size_t size);
 
 int p8p_store_read_config(void *data, size_t size);
 int p8p_store_write_config(const void *data, size_t size);

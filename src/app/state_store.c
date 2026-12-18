@@ -411,14 +411,33 @@ int p8p_state_deserialize(const p8p_cart_hash_t *cart_hash,
     else if (memcmp(blob + 24, cart_hash->bytes,
                     sizeof(cart_hash->bytes)) != 0)
         result = P8P_STATE_OTHER_CART;
-    else
+    else {
         result = p8p_runtime_load_state(runtime, raw, raw_size);
+        /* The runtime's own -3 (truncated data) is not another cart. */
+        if (result == P8P_STATE_OTHER_CART)
+            result = -7;
+    }
     free(raw);
     return result;
 }
 
 const char *p8p_state_load_notice(int result) {
     return result == P8P_STATE_OTHER_CART ? "Memory is from another cart" : NULL;
+}
+
+const char *p8p_state_failure_notice(int result, const char *detail,
+                                     char *buffer, size_t size) {
+    static const char prefix[] = "load state: ";
+    const char *notice = p8p_state_load_notice(result);
+    if (notice || !result || !buffer || !size)
+        return notice;
+    if (detail && strncmp(detail, prefix, sizeof(prefix) - 1) == 0)
+        detail += sizeof(prefix) - 1;
+    if (detail && *detail)
+        snprintf(buffer, size, "Load error %d: %s", result, detail);
+    else
+        snprintf(buffer, size, "Load error %d", result);
+    return buffer;
 }
 
 int p8p_state_delete_file(const char *path, const p8p_cart_hash_t *cart_hash) {

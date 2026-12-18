@@ -344,6 +344,7 @@ static void draw_bringup_frame(uint8_t *fb, const p8p_cart_info_t *cart,
  * report as "Load failed" (for now: a Memory taken in another cart). */
 #define STATE_NOTICE_US 3000000u
 static const char *g_state_notice;
+static char g_state_notice_text[48];
 static uint32_t g_state_notice_until_us;
 
 static void draw_state_notice(uint8_t *fb) {
@@ -388,6 +389,11 @@ static int service_savestate(p8p_runtime_t *runtime, int running,
     }
     blob = (uint8_t *)malloc(P8P_STATE_BLOB_MAX);
     if (!blob) {
+        printf("pico8pocket: native state load failed (no memory for blob)\n");
+        g_state_notice = p8p_state_failure_notice(-5, "out of memory",
+                                                  g_state_notice_text,
+                                                  sizeof g_state_notice_text);
+        g_state_notice_until_us = 0;
         p8p_platform_savestate_finish(0);
         return 0;
     }
@@ -406,8 +412,13 @@ static int service_savestate(p8p_runtime_t *runtime, int running,
                                    (uint32_t)length);
     free(blob);
     if (result != 0) {
-        printf("pico8pocket: native state load failed (%d)\n", result);
-        g_state_notice = p8p_state_load_notice(result);
+        const char *detail = result == -4 || result == -7 ?
+            p8p_runtime_error(runtime) : NULL;
+        printf("pico8pocket: native state load failed (%d) %s\n", result,
+               detail ? detail : "");
+        g_state_notice = p8p_state_failure_notice(result, detail,
+                                                  g_state_notice_text,
+                                                  sizeof g_state_notice_text);
         g_state_notice_until_us = 0;
     }
     p8p_platform_savestate_finish(result == 0);
