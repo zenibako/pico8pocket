@@ -4649,6 +4649,12 @@ static void map_legacy_handoff_aliases(lua_State *lua, int native_values) {
     lua_pop(lua, 4);
 }
 
+/* Protected, because a cart's __gc metamethod can raise an error. */
+static int collect_before_restore(lua_State *lua) {
+    lua_gc(lua, LUA_GCCOLLECT, 0);
+    return 0;
+}
+
 extern "C" int p8p_runtime_load_state(p8p_runtime_t *runtime,
                                         const void *data, size_t size) {
     p8p_runtime_state_header header;
@@ -4685,6 +4691,12 @@ extern "C" int p8p_runtime_load_state(p8p_runtime_t *runtime,
     lua_blob = audio + header.audio_size + (header.version == 2 ? sizeof(runtime->params) : 0);
     active_runtime = runtime;
     lua_sethook(runtime->lua, NULL, 0, 0);
+    /* The restore builds the saved graph while the running game's is still
+     * live.  Collect the running game's garbage first, so that peak is the
+     * two live graphs and not whatever garbage a long session left (#101). */
+    lua_pushcfunction(runtime->lua, collect_before_restore);
+    if (lua_pcall(runtime->lua, 0, 0, 0) != LUA_OK)
+        lua_pop(runtime->lua, 1);  /* A cart's failing __gc: restore anyway. */
     if (header.version == 1)
         map_legacy_handoff_aliases(runtime->lua, 0);
     lua_rawgeti(runtime->lua, LUA_REGISTRYINDEX, runtime->restore_ref);

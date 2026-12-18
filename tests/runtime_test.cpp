@@ -2768,6 +2768,27 @@ int main(void) {
                                         blob_size) != P8P_STATE_OTHER_CART);
             CHECK(p8p_state_load_notice(-6) == NULL);
             CHECK(p8p_state_load_notice(0) == NULL);
+            {
+                /* Every failed load names its step on the device (#101). */
+                char notice[48];
+                CHECK(strcmp(p8p_state_failure_notice(P8P_STATE_OTHER_CART,
+                                                      NULL, notice,
+                                                      sizeof notice),
+                             "Memory is from another cart") == 0);
+                CHECK(strcmp(p8p_state_failure_notice(-6, NULL, notice,
+                                                      sizeof notice),
+                             "Load err -6") == 0);
+                CHECK(strcmp(p8p_state_failure_notice(
+                                 -4, "load state: not enough memory", notice,
+                                 sizeof notice),
+                             "Load err -4: not enough memory") == 0);
+                /* The notice line draws 31 glyphs. */
+                CHECK(strlen(p8p_state_failure_notice(
+                          -7, "load state: invalid parameters", notice,
+                          sizeof notice)) <= 31);
+                CHECK(p8p_state_failure_notice(0, NULL, notice,
+                                               sizeof notice) == NULL);
+            }
             blob[blob_size - 1] ^= 0x5au;
             CHECK(p8p_state_deserialize(&cart_hash, runtime, blob,
                                         blob_size) == 0);

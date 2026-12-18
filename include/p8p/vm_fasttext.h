@@ -22,12 +22,12 @@ union TString;
 OF_FASTTEXT void luaV_execute(struct lua_State *lua);
 OF_FASTTEXT int luaD_precall(struct lua_State *lua, struct lua_TValue *function,
                              int result_count);
-OF_FASTTEXT void luaD_call(struct lua_State *lua, struct lua_TValue *function,
-                           int result_count, int allow_yield);
 OF_FASTTEXT int luaD_poscall(struct lua_State *lua,
                              struct lua_TValue *first_result);
-OF_FASTTEXT void luaD_callcfast(struct lua_State *lua,
-                                struct lua_TValue *function, int result_count);
+/* noclone: LTO otherwise adds a constant-argument copy of these two, and
+ * the copy inherits the BRAM section, so BRAM held both bodies (#94). */
+OF_FASTTEXT __attribute__((noclone)) void luaD_callcfast(
+    struct lua_State *lua, struct lua_TValue *function, int result_count);
 /* luaV_gettable/luaV_settable are now only the slow path behind the inline
  * table fast path (patches/z8lua-vm-fastpath.patch); their BRAM goes to the
  * larger luaV_execute instead. */
@@ -38,11 +38,14 @@ OF_FASTTEXT void luaD_callcfast(struct lua_State *lua,
 /* luaV_lessthan is only the slow path now that OP_LT/OP_LE compare numbers
  * inline (patches/z8lua-vm-tuning.patch); fastchain and the icache miss
  * path also live in SDRAM, leaving BRAM to the dispatch loop. */
-OF_FASTTEXT const struct lua_TValue *luaV_tonumber(
-    const struct lua_TValue *object, struct lua_TValue *number);
+/* luaD_call (sort comparators, pairs/ipairs setup, metamethods, unpersist)
+ * and luaV_tonumber (API argument coercion) ran at most a few thousand
+ * instructions per frame across the profiled carts; SDRAM costs them only
+ * I-cache refills, and their BRAM is free for VM fast paths (#94). */
 OF_FASTTEXT const struct lua_TValue *luaH_get(
     struct Table *table, const struct lua_TValue *key);
-OF_FASTTEXT const struct lua_TValue *luaH_getint(struct Table *table, int key);
+OF_FASTTEXT __attribute__((noclone)) const struct lua_TValue *luaH_getint(
+    struct Table *table, int key);
 OF_FASTTEXT const struct lua_TValue *luaH_getstr(
     struct Table *table, union TString *key);
 OF_FASTTEXT int luaH_getn(struct Table *table);
