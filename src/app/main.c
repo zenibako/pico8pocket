@@ -420,6 +420,11 @@ static int service_savestate(p8p_runtime_t *runtime, int running,
                                                   g_state_notice_text,
                                                   sizeof g_state_notice_text);
         g_state_notice_until_us = 0;
+    } else if (g_state_notice) {
+        /* A failure noted while the menu was open must not show after
+         * this successful load. */
+        g_state_notice = NULL;
+        g_state_notice_until_us = 0;
     }
     p8p_platform_savestate_finish(result == 0);
     return result == 0;

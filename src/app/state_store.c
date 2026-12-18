@@ -398,7 +398,7 @@ int p8p_state_deserialize(const p8p_cart_hash_t *cart_hash,
     compressed_size = read_u32(blob + 12);
     if (compressed_size > size - BLOB_HEADER_SIZE || !raw_size ||
         raw_size > 16u * 1024u * 1024u)
-        return -4;
+        return -8; /* not -4: that is the runtime's restore error */
     raw = (uint8_t *)malloc(raw_size);
     if (!raw)
         return -5;
@@ -434,9 +434,9 @@ const char *p8p_state_failure_notice(int result, const char *detail,
     if (detail && strncmp(detail, prefix, sizeof(prefix) - 1) == 0)
         detail += sizeof(prefix) - 1;
     if (detail && *detail)
-        snprintf(buffer, size, "Load error %d: %s", result, detail);
+        snprintf(buffer, size, "Load err %d: %s", result, detail);
     else
-        snprintf(buffer, size, "Load error %d", result);
+        snprintf(buffer, size, "Load err %d", result);
     return buffer;
 }
 

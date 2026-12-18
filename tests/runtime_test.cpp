@@ -2777,11 +2777,15 @@ int main(void) {
                              "Memory is from another cart") == 0);
                 CHECK(strcmp(p8p_state_failure_notice(-6, NULL, notice,
                                                       sizeof notice),
-                             "Load error -6") == 0);
+                             "Load err -6") == 0);
                 CHECK(strcmp(p8p_state_failure_notice(
                                  -4, "load state: not enough memory", notice,
                                  sizeof notice),
-                             "Load error -4: not enough memory") == 0);
+                             "Load err -4: not enough memory") == 0);
+                /* The notice line draws 31 glyphs. */
+                CHECK(strlen(p8p_state_failure_notice(
+                          -7, "load state: invalid parameters", notice,
+                          sizeof notice)) <= 31);
                 CHECK(p8p_state_failure_notice(0, NULL, notice,
                                                sizeof notice) == NULL);
             }
