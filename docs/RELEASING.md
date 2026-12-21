@@ -20,7 +20,7 @@ Benchmark collection does not replace any distribution or device gate below.
 Run **Prepare runtime pin update** (`update-runtime.yml`) in this repository.
 Supply a published `zenibako/openfpgaCore` runtime release tag, or leave it
 empty to resolve the latest stable release once. The job requires the three
-os20 assets and API 0.9.x/save-state support. It compares the old and candidate
+os20 assets and fork API 1.x/save-state support. It compares the old and candidate
 source trees directly, and uploads `runtime-pin-candidate` with `REVIEW.md`
 and `runtime-pin.patch`. The report records the release checkout commit,
 candidate source SHA and hashes of downloaded assets.

@@ -12,7 +12,7 @@ with a Claude symlink to the same file.
 - Run **Prepare runtime pin update** in this repository, with a published
   runtime tag or an empty input for the latest stable release. It requires the
   complete `os20.rbf_r`/`os.bin`/`loader.bin` set, resolves the tag to its source
-  commit, checks API 0.9.x/save-state headers, and produces a review patch.
+  commit, checks fork API 1.x/save-state headers, and produces a review patch.
 - Read `runtime-pin-candidate/REVIEW.md` and the patch. Hashes fingerprint the
   downloaded candidate; they do not establish correctness or hardware testing.
   Compare exact source endpoints after history rewrites. Do not substitute

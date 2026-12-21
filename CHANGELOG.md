@@ -4,6 +4,8 @@
 
 - Runtime `pocket-runtime-8de3c30`: the picture no longer has two black
   columns at its left edge.
+- Runtime `pocket-runtime-ad16c2c`: built on openfpgaOS core 1.0, with
+  the CPU at 95 MHz.
 - A Memory that fails to load now says why at the bottom of the screen
   ("Load err <code>: <reason>"), and unused memory is cleared before a
   load. (#101)
