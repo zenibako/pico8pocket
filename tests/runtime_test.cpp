@@ -1632,6 +1632,62 @@ static void reload_marks_cartdata_dirty(void) {
     p8p_cart_destroy(&cart);
 }
 
+static char gc_saved_ids[8][65];
+static uint8_t gc_saved_first[8];
+static int gc_save_calls;
+
+static int gc_cartdata_save(void *, const char *id, const uint8_t *data,
+                            size_t) {
+    if (gc_save_calls < 8) {
+        snprintf(gc_saved_ids[gc_save_calls], sizeof(gc_saved_ids[0]), "%s", id);
+        gc_saved_first[gc_save_calls] = data[0];
+    }
+    ++gc_save_calls;
+    return 0;
+}
+
+static void restore_gc_keeps_cartdata_id(void) {
+    /* The collection before a Memory restore can run a cart's __gc. If that
+     * finalizer switches cartdata, its write stays under its own ID and the
+     * restored RAM is never saved under it (#101 review). */
+    static const char source[] =
+        "pico-8 cartridge // http://www.pico-8.com\nversion 42\n__lua__\n"
+        "function _init() cartdata('gc-a') dset(0,1) end\n"
+        "function _update() if btn(0) then setmetatable({},{__gc=function() cartdata('gc-b') poke(0x5e00,42) dset(1,0) end}) end end\n"
+        "function _draw() end\n";
+    p8p_cart_t cart = {};
+    CHECK(p8p_cart_load_text_memory((const uint8_t *)source,
+                                    sizeof(source) - 1, &cart) == 0);
+    p8p_runtime_t *runtime = p8p_runtime_create();
+    CHECK(runtime != NULL);
+    gc_save_calls = 0;
+    p8p_runtime_set_cartdata_hooks(runtime, NULL, gc_cartdata_save, NULL);
+    CHECK(p8p_runtime_load(runtime, &cart) == 0);
+    CHECK(p8p_runtime_step(runtime, 0) == 0);
+    void *state = NULL;
+    size_t state_size = 0;
+    CHECK(p8p_runtime_save_state(runtime, &state, &state_size) == 0);
+    int saves_before = gc_save_calls;
+    CHECK(p8p_runtime_step(runtime, 1u << 0) == 0);
+    CHECK(p8p_runtime_load_state(runtime, state, state_size) == 0);
+    p8p_runtime_flush_cartdata(runtime);
+    int found_b = 0, found_a = 0;
+    for (int i = saves_before; i < gc_save_calls && i < 8; ++i) {
+        if (strcmp(gc_saved_ids[i], "gc-b") == 0) {
+            found_b = 1;
+            CHECK(gc_saved_first[i] == 42);
+        }
+        if (strcmp(gc_saved_ids[i], "gc-a") == 0)
+            found_a = 1;
+    }
+    CHECK(found_b);
+    /* Nothing changed under gc-a since the save, so nothing is flushed. */
+    CHECK(!found_a);
+    free(state);
+    p8p_runtime_destroy(runtime);
+    p8p_cart_destroy(&cart);
+}
+
 static void stat_values_match_pico8(void) {
     /* Each case was checked against PICO-8 0.2.7. */
     static const char source[] =
@@ -2312,6 +2368,7 @@ int main(void) {
     stat_values_match_pico8();
     reset_restores_boot_draw_state();
     reload_marks_cartdata_dirty();
+    restore_gc_keeps_cartdata_id();
     rnd_matches_pico8();
     full_cart_control_table_keeps_slot_zero();
     line_pen_matches_pico8();

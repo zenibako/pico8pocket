@@ -6,7 +6,7 @@ Pico8Pocket is an openFPGA core wrapping an openfpgaOS application. The current
 ThinkElastic stack provides:
 
 - VexiiRiscv `rv32imafc`, dual issue at 95 MHz, with 32 KiB instruction and
-  64 KiB data caches;
+  128 KiB data caches;
 - 64 MB SDRAM;
 - indexed and direct-color framebuffers;
 - 48 kHz stereo audio and a hardware PCM mixer;
