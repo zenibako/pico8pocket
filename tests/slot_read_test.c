@@ -12,6 +12,7 @@ static uint8_t slot_bytes[200000];
 static uint32_t fake_now_us;
 static int stall_reads;
 static int next_token;
+static int savestate_request;
 
 static struct pending_read {
     int active;
@@ -58,6 +59,10 @@ static int of_file_read_async(int slot, uint32_t offset, void *dest,
 
 #include "../src/platform/openfpgaos/slot_read.c"
 
+int p8p_platform_savestate_poll(void) {
+    return savestate_request;
+}
+
 static void reads_a_cart_across_chunks(void) {
     static uint8_t cart[150000];
     assert(p8p_platform_read_slot(4, 1000, cart, sizeof(cart)) == 0);
@@ -93,11 +98,27 @@ static void a_late_completion_is_not_taken_for_the_next_read(void) {
     assert(memcmp(second, slot_bytes + 5000, sizeof(second)) == 0);
 }
 
+/* The Pocket answers no read until its Memory load is answered (#101). */
+static void a_memory_load_ends_a_stalled_read_at_once(void) {
+    uint8_t tail[512];
+    uint32_t start = fake_now_us;
+    stall_reads = 1;
+    savestate_request = P8P_SAVESTATE_LOAD;
+    assert(p8p_platform_read_slot(4, 0, tail, sizeof(tail)) < 0);
+    assert(fake_now_us - start < 100000u);
+    savestate_request = P8P_SAVESTATE_NONE;
+    stall_reads = 0;
+    finish_pending_read();
+    assert(p8p_platform_read_slot(4, 0, tail, sizeof(tail)) == 0);
+    assert(memcmp(tail, slot_bytes, sizeof(tail)) == 0);
+}
+
 int main(void) {
     for (unsigned index = 0; index < sizeof(slot_bytes); ++index)
         slot_bytes[index] = (uint8_t)(index * 31 + (index >> 8));
     reads_a_cart_across_chunks();
     late_completion_leaves_the_caller_buffer_alone();
     a_late_completion_is_not_taken_for_the_next_read();
+    a_memory_load_ends_a_stalled_read_at_once();
     return 0;
 }

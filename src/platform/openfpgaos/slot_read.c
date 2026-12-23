@@ -63,6 +63,10 @@ int p8p_platform_read_slot(unsigned slot, uint32_t offset, void *dest,
         while (g_completed_token != token) {
             if (of_time_us() - start > SLOT_READ_TIMEOUT_US)
                 return -2;
+            /* The Pocket serves no reads until a Memory load is answered, so
+             * waiting here would hold up the answer it is waiting for. */
+            if (p8p_platform_savestate_poll() == P8P_SAVESTATE_LOAD)
+                return -4;
             of_file_async_poll();
         }
         if (g_completed_result < 0)

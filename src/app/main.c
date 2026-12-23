@@ -403,8 +403,12 @@ static int service_savestate(p8p_runtime_t *runtime, int running,
         printf("pico8pocket: native state rejected by OS (%d)\n", length);
         if (length == P8P_SAVESTATE_OTHER_GAME) {
             g_state_notice = p8p_state_load_notice(P8P_STATE_OTHER_CART);
-            g_state_notice_until_us = 0;
+        } else {
+            snprintf(g_state_notice_text, sizeof g_state_notice_text,
+                     "Load err OS %d", length);
+            g_state_notice = g_state_notice_text;
         }
+        g_state_notice_until_us = 0;
         free(blob);
         return 0;
     }
