@@ -275,10 +275,10 @@ make pocket
 `make deps` stages the SDK the build uses in `.deps/openfpgaos-sdk/`:
 Diablo's SDK sources, libraries and container tooling, the API headers from
 `main` of the openfpgaOS fork
-[zenibako/openfpgaCore](https://github.com/zenibako/openfpgaCore) (`ad16c2c`),
+[zenibako/openfpgaCore](https://github.com/zenibako/openfpgaCore) (`e9353ce`),
 and that fork's device-tested Pocket runtime (`os20.rbf_r`, `os.bin`,
 `loader.bin`) from its
-[`pocket-runtime-ad16c2c`](https://github.com/zenibako/openfpgaCore/releases/tag/pocket-runtime-ad16c2c)
+[`pocket-runtime-e9353ce`](https://github.com/zenibako/openfpgaCore/releases/tag/pocket-runtime-e9353ce)
 release, each checked against a SHA-256 pin. The fork's runtime adds native
 save states and sleep/wake: `core.json` sets `sleep_supported`, which turns
 on both the Pocket's Memories and sleep. Built against an SDK without the
@@ -370,8 +370,8 @@ planned in-core browser will consume an index stored beside the cards; see
   (API 0.9.0, as shipped with Diablo 1.1.0): SDK sources, libraries and
   container tooling
 - openfpgaOS fork zenibako/openfpgaCore commit
-  `ad16c2cfff044274ed568ba674f90e66032df890`: API headers, and the Pocket
-  runtime from its `pocket-runtime-ad16c2c` release
+  `e9353ce8dc27cccf5680f9a58f77aa125a638807`: API headers, and the Pocket
+  runtime from its `pocket-runtime-e9353ce` release
 - openfpgaOS SDK commit `628a12b551ac8137373c477e97466b84d153d2af`
   (license and redistribution notices)
 - Fake-08 commit `814991a2571ad3970e386cef48f3b148aa1c27b9`, with z8lua at
