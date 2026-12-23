@@ -87,9 +87,9 @@ def prepare(source, runtime, tag, output, apply=False):
         raise ValueError('candidate runtime source must be a clean, dedicated checkout')
     api = source / 'src/firmware/api'
     version = (api / 'of_version.h').read_text()
-    for name, value in (('MAJOR', 0), ('MINOR', 9)):
-        if not re.search(r'^#define\s+OF_API_VERSION_' + name + rf'\s+{value}\s*$', version, re.M):
-            raise ValueError('runtime API must match the pinned Diablo SDK (0.9.x)')
+    # The fork's 1.x API is additive over the Diablo SDK's 0.9.0 base.
+    if not re.search(r'^#define\s+OF_API_VERSION_MAJOR\s+1\s*$', version, re.M):
+        raise ValueError('runtime API must match the supported fork API (1.x)')
     if not (api / 'of_savestate.h').is_file():
         raise ValueError('candidate API lacks save-state support')
     hashes = {}

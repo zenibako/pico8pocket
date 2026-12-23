@@ -98,7 +98,7 @@ class RuntimePreparationTests(unittest.TestCase):
         self.runtime = base / 'runtime'
         self.api = self.source / 'src/firmware/api'
         self.api.mkdir(parents=True)
-        (self.api / 'of_version.h').write_text('#define OF_API_VERSION_MAJOR 0\n#define OF_API_VERSION_MINOR 9\n')
+        (self.api / 'of_version.h').write_text('#define OF_API_VERSION_MAJOR 1\n#define OF_API_VERSION_MINOR 0\n')
         (self.api / 'of_savestate.h').write_text('/* save-state fixture */\n')
         self.git(self.source, 'init', '--quiet')
         self.commit = self.snapshot(self.source, 'runtime fixture')
