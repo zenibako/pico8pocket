@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.3 — 2026-12-24
+
 - Runtime `pocket-runtime-8de3c30`: the picture no longer has two black
   columns at its left edge.
 - Runtime `pocket-runtime-e9353ce`: built on openfpgaOS core 1.0, with
