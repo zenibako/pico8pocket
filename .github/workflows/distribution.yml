@@ -155,6 +155,21 @@ jobs:
           name: pico8pocket-distribution
           path: build/distribution/*
           if-no-files-found: error
+  # The one check the ruleset requires.
+  result:
+    name: CI result
+    if: ${{ always() }}
+    needs: [changes, native, wasm, core, distribution]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every job to succeed or be skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          jq -e 'all(.[]; .result == "success" or .result == "skipped")' <<<"$NEEDS"
   draft-release:
     if: github.event_name == 'workflow_dispatch' && inputs.create_draft
     needs: distribution
